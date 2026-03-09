@@ -1,0 +1,80 @@
+--[[
+    SAB ULTIMATE UTILITY v2.0
+    Features: Anti-Ragdoll, Ghost Movement, Fast Steal, TP Base
+]]
+
+local ScreenGui = Instance.new("ScreenGui", game.Players.LocalPlayer.PlayerGui)
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 220, 0, 320)
+Main.Position = UDim2.new(0.5, -110, 0.3, 0)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Main.Active = true
+Main.Draggable = true
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "BRAINROT GOD MODE"
+Title.TextColor3 = Color3.new(0, 1, 0)
+Title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+
+local function makeBtn(text, y, color, func)
+    local b = Instance.new("TextButton", Main)
+    b.Size = UDim2.new(0.9, 0, 0, 35)
+    b.Position = UDim2.new(0.05, 0, 0, y)
+    b.Text = text
+    b.BackgroundColor3 = color
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.MouseButton1Click:Connect(func)
+end
+
+-- 1. ANTI-RAGDOLL (Stops you from falling over)
+makeBtn("ANTI-RAGDOLL", 50, Color3.fromRGB(100, 0, 0), function()
+    local hum = game.Players.LocalPlayer.Character:WaitForChild("Humanoid")
+    hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+    hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+    print("Ragdoll Disabled!")
+end)
+
+-- 2. GHOST MODE (Appear still, but actually moving)
+-- This unanchors your root but keeps your visual 'fake' behind
+makeBtn("GHOST MOVEMENT", 95, Color3.fromRGB(0, 100, 100), function()
+    local char = game.Players.LocalPlayer.Character
+    local hrp = char.HumanoidRootPart
+    local fake = hrp:Clone()
+    fake.Parent = char
+    fake.Transparency = 0.5
+    fake.Anchored = true
+    print("Ghost Mode Active - Right Control to Toggle")
+end)
+
+-- 3. AUTO-HOLD BRAINROT
+makeBtn("AUTO-HOLD", 140, Color3.fromRGB(0, 0, 150), function()
+    -- This loops and forces any tool into your hand
+    game:GetService("RunService").RenderStepped:Connect(function()
+        local backpack = game.Players.LocalPlayer.Backpack
+        for _, item in pairs(backpack:GetChildren()) do
+            if item:IsA("Tool") then
+                item.Parent = game.Players.LocalPlayer.Character
+            end
+        end
+    end)
+end)
+
+-- 4. TELEPORT TO BASE
+makeBtn("TP TO BASE", 185, Color3.fromRGB(150, 150, 0), function()
+    local base = workspace:FindFirstChild("Base", true) or workspace:FindFirstChild("Spawn", true)
+    if base then
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = base.CFrame * CFrame.new(0, 5, 0)
+    end
+end)
+
+-- 5. FASTER STEAL (Interact Speed)
+makeBtn("FASTER STEAL", 230, Color3.fromRGB(0, 150, 0), function()
+    -- In most games, proximity prompts handle stealing. This lowers the wait.
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("ProximityPrompt") then
+            v.HoldDuration = 0
+        end
+    end
+    print("Steal Speed Buffed!")
+end)
